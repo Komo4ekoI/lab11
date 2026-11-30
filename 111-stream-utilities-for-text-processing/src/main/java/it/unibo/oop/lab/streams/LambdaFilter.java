@@ -9,6 +9,8 @@ import java.awt.Toolkit;
 import java.io.Serial;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.Arrays;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -33,6 +35,7 @@ import javax.swing.JTextArea;
  *
  */
 public final class LambdaFilter extends JFrame {
+    private static final String SEPARATOR = "\\p{Punct}+|\\s|\\n+";
 
     @Serial
     private static final long serialVersionUID = 1760990730218643730L;
@@ -41,7 +44,24 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+        TO_LOWERCASE("To lowercase", String::toLowerCase),
+        CHARS_COUNT("Count number of chars", s -> Long.toString(s.length())),
+        LINES_COUNT("Count number of lines", s -> Long.toString(s.chars().filter(e -> e == '\n').count() + 1)),
+        ORDER_WORDS("Order words in alphabetic", s -> 
+            Arrays.stream(s.split(SEPARATOR))
+                .filter(w -> !w.isEmpty())
+                .sorted()
+                .collect(Collectors.joining("\n"))
+        ),
+        WORDS_COUNT("Word counter", s -> 
+            Arrays.stream(s.split(SEPARATOR))
+                .filter(w -> !w.isEmpty())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet().stream()
+                .map(e -> e.getKey() + " -> " + e.getValue())
+                .collect(Collectors.joining("\n"))
+        );
 
         private final String commandName;
         private final Function<String, String> fun;
