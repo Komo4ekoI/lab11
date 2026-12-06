@@ -29,7 +29,7 @@ public class MultiThreadedSumMatrix implements SumMatrix {
         final int size = matrix.length % threads + matrix.length / threads;
         final List<Worker> workers = new ArrayList<>(threads);
         for (int index = 0; index < matrix.length; index += size) {
-            workers.add(new Worker(matrix, index, size));
+            workers.add(new Worker(matrix, index, Math.min(index + size, matrix.length)));
         }
         for (final Worker worker: workers) {
             worker.start();
@@ -71,7 +71,7 @@ public class MultiThreadedSumMatrix implements SumMatrix {
         @Override
         public synchronized void run() {
             IO.println("processing rows in range [" + this.start + "," + this.end + ")");
-            for (int index = start; start < this.end; index++) {
+            for (int index = start; index < this.end; index++) {
                 for (final var value : this.matrix[index]) {
                     this.sum += value;
                 }
